@@ -1,0 +1,131 @@
+---
+import * as site from '@data/site';
+---
+
+<section id="reviews" class="reviews" aria-labelledby="reviews-title">
+  <div class="wrap">
+    <p class="eyebrow">Word of mouth</p>
+    <h2 id="reviews-title" class="section-title">Loved around Lancaster</h2>
+    <p class="section-intro">{site.reviewsIntro}</p>
+
+    <ul class="ratings" aria-label="Ratings by platform">
+      {site.ratings.map((r) => (
+        <li class="rating">
+          <span class="rating-value">{r.value}</span>
+          <span class="rating-platform">{r.platform}</span>
+          <span class="rating-detail">{r.detail}</span>
+        </li>
+      ))}
+    </ul>
+
+    <ul class="quotes">
+      {site.reviews.map((rv) => (
+        <li>
+          <figure class="quote">
+            <div class="stars" aria-label="5 out of 5 stars">
+              <span aria-hidden="true">★★★★★</span>
+            </div>
+            <blockquote>{rv.quote}</blockquote>
+            <figcaption>
+              <span class="q-author">{rv.author}</span>
+              <span class="q-source">{rv.source} · {rv.date}</span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+
+    <p class="reviews-foot">
+      Ratings and reviews are from public listings as of June 2026.
+      Read more or leave your own on
+      <a href={site.links.doordash} target="_blank" rel="noopener">DoorDash</a>,
+      <a href={site.links.uberEats} target="_blank" rel="noopener">Uber Eats</a>
+      or <a href={site.links.facebook} target="_blank" rel="noopener">Facebook</a>.
+    </p>
+  </div>
+</section>
+
+<style>
+  .reviews { background: var(--color-ink-2); color: var(--color-cream); }
+  .reviews .eyebrow { color: var(--color-mustard); }
+  .reviews .section-title { color: #fff; }
+  .reviews .section-intro { color: var(--color-cream); opacity: 0.85; }
+
+  .ratings {
+    list-style: none;
+    margin: 0 0 2.5rem;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 560px) { .ratings { grid-template-columns: repeat(3, 1fr); } }
+  .rating {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    background: rgba(251, 243, 230, 0.06);
+    border: 1px solid rgba(251, 243, 230, 0.16);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+  }
+  .rating-value {
+    font-family: var(--font-slab);
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--color-mustard);
+    line-height: 1;
+  }
+  .rating-platform {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    color: #fff;
+    margin-top: 0.5rem;
+  }
+  .rating-detail { color: var(--color-cream); opacity: 0.7; font-size: 0.85rem; margin-top: 0.15rem; }
+
+  .quotes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 820px) { .quotes { grid-template-columns: repeat(3, 1fr); } }
+
+  .quote {
+    margin: 0;
+    height: 100%;
+    background: var(--color-cream);
+    color: var(--color-ink-soft);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+  .stars { color: var(--color-mustard-deep); font-size: 1.05rem; letter-spacing: 0.1em; margin-bottom: 0.6rem; }
+  .quote blockquote {
+    margin: 0;
+    font-family: var(--font-slab);
+    font-size: 1.02rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    flex: 1;
+  }
+  .quote figcaption {
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-line);
+    display: flex;
+    flex-direction: column;
+  }
+  .q-author { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--color-red-deep); }
+  .q-source { color: var(--color-muted); font-size: 0.82rem; margin-top: 0.1rem; }
+
+  .reviews-foot { margin-top: 2rem; color: var(--color-cream); opacity: 0.7; font-size: 0.84rem; font-style: italic; }
+  .reviews-foot a { color: var(--color-mustard); }
+</style>

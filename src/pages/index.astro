@@ -1,0 +1,28 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Nav from '@components/Nav.astro';
+import Hero from '@components/Hero.astro';
+import Carousel from '@components/Carousel.astro';
+import About from '@components/About.astro';
+import Menu from '@components/Menu.astro';
+import Giveaways from '@components/Giveaways.astro';
+import Reviews from '@components/Reviews.astro';
+import Visit from '@components/Visit.astro';
+import SiteFooter from '@components/SiteFooter.astro';
+import MobileCallBar from '@components/MobileCallBar.astro';
+---
+
+<Layout>
+  <Nav />
+  <main id="main">
+    <Hero />
+    <Carousel />
+    <About />
+    <Menu />
+    <Giveaways />
+    <Reviews />
+    <Visit />
+  </main>
+  <SiteFooter />
+  <MobileCallBar />
+</Layout>

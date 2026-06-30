@@ -1,0 +1,163 @@
+---
+import * as site from '@data/site';
+import { Image } from 'astro:assets';
+import hero from '@assets/hero-food.webp';
+---
+
+<section class="hero" id="top">
+  <div class="hero-media">
+    <Image
+      src={hero}
+      alt="A ham deli wrap cut in half with a basket of crispy tater tots at Jay Bird's Deli & Diner"
+      widths={[640, 960, 1280, 1600]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="hero-scrim"></div>
+  </div>
+
+  <div class="wrap hero-inner">
+    <p class="hero-eyebrow">Locally owned · {site.address.city}, {site.address.state}</p>
+    <h1 class="hero-name">
+      <span class="hero-name-main">Jay Bird’s</span>
+      <span class="hero-name-sub">Deli &amp; Diner</span>
+    </h1>
+    <p class="hero-headline">{site.heroTagline}</p>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#menu">See the menu</a>
+      <a class="btn btn-ghost hero-call" href={`tel:${site.phoneTel}`}>
+        <span aria-hidden="true">📞</span> Call {site.phone}
+      </a>
+    </div>
+
+    <p class="hero-status" data-hours-today>
+      <a href="#hours">See this week’s hours</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import { hoursByDayIndex } from '@data/site';
+
+  const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const fmt = (min: number) => {
+    let h = Math.floor(min / 60);
+    const m = min % 60;
+    const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return `${h}${m ? ':' + String(m).padStart(2, '0') : ''} ${ap}`;
+  };
+
+  const el = document.querySelector('[data-hours-today]');
+  if (el) {
+    const now = new Date();
+    const today = hoursByDayIndex[now.getDay()];
+    const mins = now.getHours() * 60 + now.getMinutes();
+    let msg: string;
+    if (today && mins >= today[0] && mins < today[1]) {
+      msg = `<strong class="open">● Open now</strong> · today until ${fmt(today[1])}`;
+    } else if (today && mins < today[0]) {
+      msg = `<strong class="closed">● Closed now</strong> · opens today ${fmt(today[0])}`;
+    } else if (today) {
+      msg = `<strong class="closed">● Closed now</strong> · today ${fmt(today[0])}–${fmt(today[1])}`;
+    } else {
+      msg = `<strong class="closed">● Closed ${DAY[now.getDay()]}</strong>`;
+    }
+    el.innerHTML = `${msg} · <a href="#hours">full hours</a>`;
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(88vh, 760px);
+    display: flex;
+    align-items: flex-end;
+    color: var(--color-cream);
+    overflow: hidden;
+  }
+  .hero-media { position: absolute; inset: 0; z-index: 0; }
+  .hero-media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    /* Soften the food photo so it reads as backdrop behind the headline.
+       Scale up slightly so the blur doesn't expose blank edges (the .hero
+       clips overflow). */
+    filter: blur(3px);
+    transform: scale(1.04);
+  }
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(28, 20, 16, 0.95) 0%,
+      rgba(28, 20, 16, 0.7) 38%,
+      rgba(28, 20, 16, 0.28) 68%,
+      rgba(28, 20, 16, 0.5) 100%
+    );
+  }
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  .hero-eyebrow {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-mustard);
+    margin: 0 0 0.7rem;
+  }
+  .hero-name { margin: 0 0 0.6rem; line-height: 0.95; }
+  .hero-name-main {
+    display: block;
+    font-family: var(--font-slab);
+    font-weight: 800;
+    color: #fff;
+    font-size: clamp(3rem, 11vw, 6.4rem);
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55);
+  }
+  .hero-name-sub {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.32em;
+    font-size: clamp(0.95rem, 3vw, 1.6rem);
+    color: var(--color-mustard);
+    margin-top: 0.35rem;
+  }
+  .hero-headline {
+    font-family: var(--font-slab);
+    font-weight: 700;
+    font-size: clamp(1.4rem, 3.6vw, 2.1rem);
+    color: #fff;
+    margin: 1rem 0 1.6rem;
+    max-width: 22ch;
+  }
+  .hero-status {
+    margin: 1.3rem 0 0;
+    font-size: 0.95rem;
+    color: var(--color-cream);
+  }
+  .hero-status a { color: var(--color-mustard); }
+  .hero-status :global(.open) { color: #7fe09a; }
+  .hero-status :global(.closed) { color: #ffb38f; }
+
+  .hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero-call { color: #fff; border-color: rgba(251, 243, 230, 0.5); }
+  .hero-call:hover { background: rgba(251, 243, 230, 0.14); border-color: #fff; }
+</style>

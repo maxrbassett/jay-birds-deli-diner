@@ -1,0 +1,74 @@
+---
+import * as site from '@data/site';
+import { Image } from 'astro:assets';
+import logo from '@assets/logo.webp';
+---
+
+<header class="nav" aria-label="Site header">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label={`${site.name} — home`}>
+      <Image src={logo} alt={site.name} width={132} height={50} loading="eager" />
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      {site.nav.map((n) => <a href={n.href}>{n.label}</a>)}
+    </nav>
+
+    <div class="nav-actions">
+      <a class="btn btn-ghost nav-call" href={`tel:${site.phoneTel}`}>
+        <span aria-hidden="true">📞</span> Call
+      </a>
+      <a class="btn btn-primary nav-order" href="#menu">Order online</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 80;
+    background: color-mix(in srgb, var(--color-cream) 94%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 68px;
+  }
+  .brand { display: inline-flex; align-items: center; text-decoration: none; }
+  .brand :global(img) { height: 46px; width: auto; }
+
+  .nav-links {
+    display: none;
+    gap: 1.5rem;
+  }
+  .nav-links a {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .nav-links a:hover { color: var(--color-red-deep); }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .nav-call { padding: 0.5rem 1rem; font-size: 0.85rem; }
+  .nav-order { padding: 0.5rem 1.1rem; font-size: 0.85rem; }
+
+  @media (min-width: 880px) {
+    .nav-links { display: inline-flex; }
+  }
+  @media (max-width: 520px) {
+    .nav-call { display: none; }
+  }
+</style>

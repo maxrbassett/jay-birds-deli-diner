@@ -1,0 +1,97 @@
+---
+import * as site from '@data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <span class="footer-name">Jay Bird’s <span class="footer-name-sub">Deli &amp; Diner</span></span>
+      <p class="footer-tag">{site.heroTagline}</p>
+      <p class="footer-loc">{site.address.city}, {site.address.state}</p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Footer">
+      {site.nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      <a href={site.links.doordash} target="_blank" rel="noopener">Order on DoorDash</a>
+      <a href={site.links.uberEats} target="_blank" rel="noopener">Order on Uber Eats</a>
+      <a href={site.links.facebook} target="_blank" rel="noopener">Facebook</a>
+    </nav>
+
+    <div class="footer-contact">
+      <a class="footer-call" href={`tel:${site.phoneTel}`}>{site.phone}</a>
+      <p class="footer-addr">{site.addressOneLine}</p>
+      <a href={site.directionsUrl} target="_blank" rel="noopener">Get directions</a>
+    </div>
+  </div>
+
+  <div class="wrap footer-fine">
+    <p>© {year} {site.name}. All rights reserved. Lancaster, SC location.</p>
+    <p class="footer-demo">
+      Menu &amp; prices are representative and subject to change. {site.hoursDisclaimer}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--color-ink);
+    color: var(--color-cream);
+    border-top: 4px solid var(--color-red);
+    padding-block: clamp(2.5rem, 5vw, 3.5rem) 6rem;
+  }
+  @media (min-width: 768px) { .footer { padding-bottom: 3rem; } }
+
+  .footer-grid {
+    display: grid;
+    gap: 1.75rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 720px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+
+  .footer-name {
+    font-family: var(--font-slab);
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: #fff;
+    line-height: 1;
+  }
+  .footer-name-sub {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    font-size: 0.8rem;
+    color: var(--color-mustard);
+    margin-top: 0.3rem;
+  }
+  .footer-tag { color: var(--color-cream); opacity: 0.85; margin-top: 0.7rem; max-width: 32ch; }
+  .footer-loc { color: var(--color-muted); margin-top: 0.3rem; }
+
+  .footer-nav { display: grid; gap: 0.5rem; align-content: start; }
+  .footer-nav a {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.85rem;
+    color: var(--color-cream);
+    text-decoration: none;
+  }
+  .footer-nav a:hover { color: var(--color-mustard); }
+
+  .footer-contact { display: grid; gap: 0.4rem; align-content: start; }
+  .footer-call { font-family: var(--font-slab); font-weight: 700; font-size: 1.3rem; color: var(--color-mustard); text-decoration: none; }
+  .footer-addr { color: var(--color-cream); opacity: 0.8; font-size: 0.9rem; }
+  .footer-contact a { color: var(--color-mustard); }
+
+  .footer-fine {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(251, 243, 230, 0.18);
+    display: grid;
+    gap: 0.5rem;
+  }
+  .footer-fine p { color: var(--color-muted); font-size: 0.82rem; }
+  .footer-demo { font-style: italic; max-width: 80ch; }
+</style>

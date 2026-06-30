@@ -1,0 +1,107 @@
+---
+import '@styles/global.css';
+import * as site from '@data/site';
+
+const ogImage = Astro.site
+  ? new URL('/og.jpg', Astro.site).href
+  : '/og.jpg';
+
+const restaurant = {
+  '@context': 'https://schema.org',
+  '@type': 'Restaurant',
+  '@id': Astro.site?.href,
+  name: site.name,
+  image: ogImage,
+  servesCuisine: site.seo.cuisine,
+  telephone: site.phone,
+  url: Astro.site?.href,
+  priceRange: site.seo.priceRange,
+  menu: site.links.doordash,
+  acceptsReservations: false,
+  sameAs: [site.links.facebook, site.links.facebookAlt, site.links.uberEats, site.links.doordash],
+  areaServed: site.areaServed.map((a) => ({ '@type': 'Place', name: `${a}, SC` })),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.city,
+    addressRegion: site.address.state,
+    postalCode: site.address.zip,
+    addressCountry: 'US',
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: site.geo.lat,
+    longitude: site.geo.lng,
+  },
+  openingHoursSpecification: site.openingHoursSpec,
+  hasMap: site.mapsUrl,
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: site.aggregateRating.value,
+    bestRating: '5',
+    ratingCount: site.aggregateRating.count,
+  },
+  review: site.reviews.map((r) => ({
+    '@type': 'Review',
+    reviewBody: r.quote,
+    author: { '@type': 'Person', name: r.author },
+    datePublished: r.date,
+    reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
+    publisher: { '@type': 'Organization', name: r.source },
+  })),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{site.seo.title}</title>
+    <meta name="description" content={site.seo.description} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Bitter:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <meta property="og:type" content="business.business" />
+    <meta property="og:title" content={site.seo.title} />
+    <meta property="og:description" content={site.seo.description} />
+    <meta property="og:image" content={ogImage} />
+    {Astro.site && <meta property="og:url" content={Astro.site.href} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={site.seo.title} />
+    <meta name="twitter:description" content={site.seo.description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <meta name="theme-color" content="#d2362b" />
+    <script type="application/ld+json" set:html={JSON.stringify(restaurant)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <p class="test-banner" role="status">
+      ⚠️ This site is for testing purposes only.
+    </p>
+    <slot />
+  </body>
+</html>
+
+<style>
+  .test-banner {
+    margin: 0;
+    text-align: center;
+    background: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    padding: 0.5rem 1rem;
+  }
+</style>

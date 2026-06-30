@@ -1,0 +1,158 @@
+---
+import * as site from '@data/site';
+import { Image } from 'astro:assets';
+import graphic from '@assets/freemeal.jpg';
+
+const g = site.giveaways;
+const [latest, ...earlier] = site.giveawayWeeks;
+---
+
+<section id="giveaways" class="give" aria-labelledby="give-title">
+  <div class="wrap give-grid">
+    <figure class="give-figure">
+      <Image
+        src={graphic}
+        alt={g.graphicAlt}
+        widths={[360, 540, 720]}
+        sizes="(min-width: 900px) 40vw, 90vw"
+        loading="lazy"
+      />
+    </figure>
+
+    <div class="give-body">
+      <p class="eyebrow">{g.eyebrow}</p>
+      <h2 id="give-title" class="section-title">{g.title}</h2>
+      <p class="give-intro">{g.intro}</p>
+
+      <a class="btn btn-primary give-cta" href={site.links.facebook} target="_blank" rel="noopener">
+        <span aria-hidden="true">👉</span> {g.facebookCta}
+      </a>
+
+      <div class="give-winners">
+        <h3 class="gw-head">
+          Recent winners <span class="gw-date">{latest.date}</span>
+        </h3>
+        <ul class="gw-list">
+          {latest.winners.map((w) => <li>{w}</li>)}
+        </ul>
+
+        {earlier.length > 0 && (
+          <details class="gw-more">
+            <summary>See earlier winners</summary>
+            {earlier.map((week) => (
+              <div class="gw-week">
+                <p class="gw-week-date">{week.date}</p>
+                <ul class="gw-list">
+                  {week.winners.map((w) => <li>{w}</li>)}
+                </ul>
+              </div>
+            ))}
+          </details>
+        )}
+
+        <p class="gw-note">
+          See your name? Stop by Jay Bird’s to redeem your free meal. New winners every week —
+          <a href={site.links.facebook} target="_blank" rel="noopener">follow us on Facebook</a> to enter.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .give { background: var(--color-cream-2); border-block: 1px solid var(--color-line); }
+  .give-grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  @media (min-width: 900px) { .give-grid { grid-template-columns: 0.8fr 1fr; gap: 3rem; } }
+
+  .give-figure {
+    margin: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    box-shadow: 0 10px 28px rgba(34, 29, 25, 0.12);
+    background: var(--color-paper);
+  }
+  .give-figure :global(img) { width: 100%; height: auto; display: block; }
+
+  .give-intro { color: var(--color-ink-soft); max-width: 56ch; margin-bottom: 1.4rem; }
+  .give-cta { margin-bottom: 1.8rem; }
+
+  .give-winners {
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    padding: 1.25rem 1.35rem;
+  }
+  .gw-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.15rem;
+    color: var(--color-ink);
+    margin-bottom: 0.9rem;
+  }
+  .gw-date {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #fff;
+    background: var(--color-red);
+    border-radius: 999px;
+    padding: 0.2rem 0.6rem;
+  }
+  .gw-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .gw-list li {
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: 0.88rem;
+    color: var(--color-ink);
+    background: var(--color-cream);
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+  }
+
+  .gw-more { margin-top: 1.1rem; }
+  .gw-more summary {
+    cursor: pointer;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-red-deep);
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .gw-more summary::-webkit-details-marker { display: none; }
+  .gw-more summary::before { content: '+'; font-size: 1.1em; line-height: 1; }
+  .gw-more[open] summary::before { content: '–'; }
+  .gw-week { margin-top: 1rem; }
+  .gw-week-date {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--color-muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .gw-note { margin-top: 1.1rem; color: var(--color-ink-soft); font-size: 0.9rem; }
+  .gw-note a { color: var(--color-red-deep); }
+</style>

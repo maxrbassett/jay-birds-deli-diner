@@ -1,0 +1,134 @@
+---
+import * as site from '@data/site';
+---
+
+<section id="visit" class="visit" aria-labelledby="visit-title">
+  <div class="wrap visit-grid">
+    <div class="visit-info">
+      <p class="eyebrow">Come hungry</p>
+      <h2 id="visit-title" class="section-title">Visit us in Lancaster</h2>
+
+      <div id="hours" class="visit-block">
+        <h3>Hours</h3>
+        <ul class="hours-list">
+          {site.hoursOrder.map((key, i) => {
+            const h = site.hours[key];
+            const closed = h.open === null;
+            return (
+              <li class:list={["hours-row", { closed }]} data-day-index={i}>
+                <span class="hr-day">{h.label}</span>
+                <span class="hr-time">{h.display}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <p class="hours-note">{site.hoursDisclaimer}</p>
+      </div>
+
+      <div class="visit-block">
+        <h3>Find us</h3>
+        <p class="addr">
+          {site.address.street}<br />
+          {site.address.city}, {site.address.state} {site.address.zip}
+        </p>
+        <div class="visit-cta">
+          <a class="btn btn-primary" href={`tel:${site.phoneTel}`}>
+            <span aria-hidden="true">📞</span> Call {site.phone}
+          </a>
+          <a class="btn btn-outline" href={site.directionsUrl} target="_blank" rel="noopener">Directions</a>
+        </div>
+        <p class="apple"><a href={site.appleMapsUrl} target="_blank" rel="noopener">Open in Apple Maps</a></p>
+      </div>
+
+      <div class="visit-block">
+        <h3>Order online</h3>
+        <div class="visit-cta">
+          {site.orderPlatforms.map((p) => (
+            <a class="btn btn-ink" href={p.href} target="_blank" rel="noopener">
+              <img class="ord-logo" src={p.logo} alt="" width="22" height="22" loading="lazy" />
+              {p.name}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="visit-map">
+      <div class="map-frame">
+        <iframe
+          title={`Map showing the location of ${site.name} at ${site.addressOneLine}`}
+          src={site.mapEmbedUrl}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+      <p class="map-note">{site.name} · {site.addressOneLine}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Highlight today's row in the hours table (client-side so it never goes stale).
+  // data-day-index follows hoursOrder (Mon=0 … Sun=6); convert JS getDay() (Sun=0).
+  const jsToOrder = [6, 0, 1, 2, 3, 4, 5];
+  const todayIdx = jsToOrder[new Date().getDay()];
+  document.querySelectorAll('[data-day-index]').forEach((row) => {
+    if (Number(row.getAttribute('data-day-index')) === todayIdx) {
+      row.classList.add('today');
+    }
+  });
+</script>
+
+<style>
+  .visit { background: var(--color-cream-2); border-top: 1px solid var(--color-line); }
+  .visit-grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  @media (min-width: 900px) { .visit-grid { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+
+  .visit-block { margin-bottom: 2rem; scroll-margin-top: 84px; }
+  .visit-block h3 {
+    font-size: 1.3rem;
+    color: var(--color-ink);
+    margin-bottom: 0.6rem;
+  }
+  .hours-note { color: var(--color-red-deep); font-size: 0.86rem; margin-top: 0.75rem; max-width: 44ch; }
+  .apple { margin-top: 0.6rem; font-size: 0.9rem; }
+  .apple a { color: var(--color-red-deep); }
+
+  .hours-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; max-width: 380px; }
+  .hours-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+  }
+  .hours-row .hr-day { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.9rem; color: var(--color-ink); }
+  .hours-row .hr-time { color: var(--color-ink-soft); }
+  .hours-row.today {
+    background: var(--color-paper);
+    border-left: 3px solid var(--color-red);
+    box-shadow: 0 1px 2px rgba(34, 29, 25, 0.06);
+  }
+  .hours-row.today .hr-day { color: var(--color-red-deep); }
+  .hours-row.today .hr-time { color: var(--color-ink); font-weight: 600; }
+
+  .addr { color: var(--color-ink); font-size: 1.1rem; line-height: 1.5; }
+  .visit-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.4rem 0; }
+
+  .map-frame {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    aspect-ratio: 4 / 3;
+    background: var(--color-cream);
+    box-shadow: 0 8px 24px rgba(34, 29, 25, 0.08);
+  }
+  .map-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .map-note { color: var(--color-muted); font-size: 0.82rem; font-style: italic; margin-top: 0.6rem; }
+</style>

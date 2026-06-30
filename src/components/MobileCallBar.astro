@@ -1,0 +1,50 @@
+---
+import * as site from '@data/site';
+---
+
+<div class="callbar" aria-label="Quick actions">
+  <a class="callbar-btn primary" href={`tel:${site.phoneTel}`}>
+    <span aria-hidden="true">📞</span> Call
+  </a>
+  <a class="callbar-btn" href="#menu">
+    <span aria-hidden="true">🛒</span> Order
+  </a>
+  <a class="callbar-btn" href={site.directionsUrl} target="_blank" rel="noopener">
+    <span aria-hidden="true">📍</span> Directions
+  </a>
+</div>
+
+<style>
+  .callbar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 90;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--color-line);
+    border-top: 1px solid var(--color-line);
+    box-shadow: 0 -6px 20px rgba(34, 29, 25, 0.18);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .callbar-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.9rem 0.5rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    text-decoration: none;
+    border: 0;
+    cursor: pointer;
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .callbar-btn.primary { background: var(--color-red); color: #fff; }
+
+  @media (min-width: 768px) { .callbar { display: none; } }
+</style>

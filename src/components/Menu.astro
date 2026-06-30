@@ -1,0 +1,276 @@
+---
+import * as site from '@data/site';
+
+// No per-dish photos are available yet, so each category uses an in-palette
+// illustrated line icon so the menu still reads visually. Drop real photos in
+// src/assets later and wire them up if desired.
+const catIcons: Record<string, string> = {
+  shareables: '<path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M3 20h18"/><path d="M9 7c0-1.4 1.3-2 3-2s3 .6 3 2"/>',
+  specialties: '<path d="M3 8c3-3 15-3 18 0l-2 2c-3-2-11-2-14 0Z"/><path d="M5 10c2.5 4 11.5 4 14 0"/><path d="M6 14h12l-1 4H7Z"/>',
+  baskets: '<path d="M5 9h14l-1.4 10.2a1 1 0 0 1-1 .8H7.4a1 1 0 0 1-1-.8L5 9Z"/><path d="M8 9 9.5 4M16 9 14.5 4M12 9V4"/>',
+  salads: '<path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M8 9c-1-2 .5-4 2-4M13 8c0-2 2-3 3.5-2.5M11 9c.5-2.5 2.5-3 2.5-3"/>',
+};
+const fallbackIcon = '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/>';
+const iconSvg = (catId: string) =>
+  `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${catIcons[catId] ?? fallbackIcon}</svg>`;
+---
+
+<section id="menu" class="menu" aria-labelledby="menu-title">
+  <div class="wrap">
+    <p class="eyebrow">Made fresh · Piled high</p>
+    <h2 id="menu-title" class="section-title">The menu</h2>
+    <p class="section-intro">{site.menuIntro}</p>
+
+    <div class="menu-order">
+      {site.orderPlatforms.map((p, i) => (
+        <a class:list={["btn", i === 0 ? "btn-primary" : "btn-ink"]} href={p.href} target="_blank" rel="noopener">
+          <img class="ord-logo" src={p.logo} alt="" width="22" height="22" loading="lazy" />
+          Order on {p.name}
+        </a>
+      ))}
+      <a class="btn btn-ghost" href={`tel:${site.phoneTel}`}>
+        <span aria-hidden="true">📞</span> Call {site.phone}
+      </a>
+    </div>
+
+    <div class="menu-toolbar">
+      <nav class="menu-jump" aria-label="Menu categories">
+        {site.menu.map((c) => <a href={`#${c.id}`}>{c.title}</a>)}
+      </nav>
+      <button class="menu-expand" type="button" data-menu-expand aria-expanded="true">
+        Collapse all
+      </button>
+    </div>
+
+    <div class="menu-cats">
+      {site.menu.map((cat) => (
+        <details class="menu-cat" id={cat.id} open>
+          <summary class="menu-cat-head">
+            <span class="mc-thumb" aria-hidden="true" set:html={iconSvg(cat.id)} />
+            <span class="mc-title">{cat.title}</span>
+            <span class="mc-count">{cat.items.length}</span>
+            <span class="mc-chevron" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </span>
+          </summary>
+          <div class="menu-cat-body">
+            {cat.blurb && <p class="menu-cat-blurb">{cat.blurb}</p>}
+            {cat.note && <p class="menu-cat-note">{cat.note}</p>}
+            <ul class="menu-items">
+              {cat.items.map((item) => (
+                <li class="menu-item">
+                  <div class="mi-main">
+                    <p class="mi-name">
+                      {item.name}
+                      {item.tag && <span class="mi-tag">{item.tag}</span>}
+                    </p>
+                    {item.desc && <p class="mi-desc">{item.desc}</p>}
+                  </div>
+                  <div class="mi-right">
+                    <span class="mi-price">{item.price}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </details>
+      ))}
+    </div>
+
+    <p class="menu-foot">
+      {site.menuPriceNote} Order online on
+      <a href={site.links.doordash} target="_blank" rel="noopener">DoorDash</a>
+      or <a href={site.links.uberEats} target="_blank" rel="noopener">Uber Eats</a>,
+      or call <a href={`tel:${site.phoneTel}`}>{site.phone}</a>.
+    </p>
+  </div>
+</section>
+
+<script>
+  // Open a category panel when its jump link / nav hash targets it.
+  const openCat = (id: string | undefined) => {
+    if (!id) return;
+    const el = document.getElementById(id);
+    if (el instanceof HTMLDetailsElement) el.open = true;
+  };
+
+  document.querySelectorAll<HTMLAnchorElement>('.menu-jump a').forEach((a) => {
+    a.addEventListener('click', () => openCat(a.getAttribute('href')?.slice(1) ?? undefined));
+  });
+  if (location.hash) openCat(location.hash.slice(1));
+  window.addEventListener('hashchange', () => openCat(location.hash.slice(1)));
+
+  // Expand all / collapse all (categories start expanded).
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-expand]');
+  const cats = Array.from(document.querySelectorAll<HTMLDetailsElement>('.menu-cat'));
+  btn?.addEventListener('click', () => {
+    const expand = btn.getAttribute('aria-expanded') !== 'true';
+    cats.forEach((d) => (d.open = expand));
+    btn.setAttribute('aria-expanded', String(expand));
+    btn.textContent = expand ? 'Collapse all' : 'Expand all';
+  });
+  cats.forEach((d) =>
+    d.addEventListener('toggle', () => {
+      if (!btn) return;
+      const allOpen = cats.every((c) => c.open);
+      const noneOpen = cats.every((c) => !c.open);
+      if (allOpen) { btn.setAttribute('aria-expanded', 'true'); btn.textContent = 'Collapse all'; }
+      else if (noneOpen) { btn.setAttribute('aria-expanded', 'false'); btn.textContent = 'Expand all'; }
+    }),
+  );
+</script>
+
+<style>
+  .menu { background: var(--color-cream); }
+
+  .menu-order {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .menu-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+  .menu-jump { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .menu-jump a {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    text-decoration: none;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-paper);
+  }
+  .menu-jump a:hover { border-color: var(--color-red); color: var(--color-red-deep); }
+
+  .menu-expand {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--color-red-deep);
+    background: transparent;
+    border: 1px solid var(--color-red);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .menu-expand:hover { background: var(--color-red); color: #fff; }
+
+  .menu-cats { display: grid; gap: 0.85rem; }
+
+  .menu-cat {
+    scroll-margin-top: 84px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(34, 29, 25, 0.04);
+  }
+  .menu-cat[open] { border-color: var(--color-red); }
+
+  .menu-cat-head {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+    font-family: var(--font-slab);
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+  .menu-cat-head::-webkit-details-marker { display: none; }
+  .menu-cat-head:hover { color: var(--color-red-deep); }
+
+  .mc-thumb {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--color-cream);
+    border: 1px solid var(--color-line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-red);
+  }
+  .mc-title { font-size: clamp(1.15rem, 2.6vw, 1.45rem); flex: 1; }
+  .mc-count {
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    color: #fff;
+    background: var(--color-mustard-deep);
+    border-radius: 999px;
+    min-width: 1.6rem;
+    text-align: center;
+    padding: 0.1rem 0.5rem;
+  }
+  .mc-chevron { display: inline-flex; color: var(--color-red); transition: transform 0.18s ease; }
+  .mc-chevron svg { width: 22px; height: 22px; }
+  .menu-cat[open] .mc-chevron { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { .mc-chevron { transition: none; } }
+
+  .menu-cat-body { padding: 0 1.1rem 1.2rem; }
+  .menu-cat-blurb { color: var(--color-ink-soft); margin-bottom: 0.2rem; }
+  .menu-cat-note { color: var(--color-mustard-deep); font-size: 0.84rem; font-style: italic; }
+
+  .menu-items { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.9rem; }
+  .menu-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px dashed var(--color-line);
+  }
+  .menu-item:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  .mi-main { min-width: 0; }
+  .mi-name {
+    font-family: var(--font-slab);
+    font-weight: 700;
+    font-size: 1.08rem;
+    color: var(--color-ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .mi-tag {
+    font-family: var(--font-display);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: var(--color-red);
+    color: #fff;
+    padding: 0.18rem 0.45rem;
+    border-radius: 4px;
+  }
+  .mi-desc { color: var(--color-ink-soft); font-size: 0.92rem; margin-top: 0.25rem; max-width: 56ch; }
+
+  .mi-right { flex-shrink: 0; }
+  .mi-price {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+    color: var(--color-red-deep);
+    white-space: nowrap;
+  }
+
+  .menu-foot { margin-top: 1.75rem; color: var(--color-muted); font-size: 0.85rem; font-style: italic; max-width: 74ch; }
+  .menu-foot a { color: var(--color-red-deep); }
+</style>

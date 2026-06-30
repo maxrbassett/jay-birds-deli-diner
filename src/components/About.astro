@@ -1,0 +1,108 @@
+---
+import * as site from '@data/site';
+const a = site.about;
+
+// In-palette line icons for each value prop.
+const icons: Record<string, string> = {
+  'Made fresh': '<path d="M12 3c3 2 4 4.5 4 7a4 4 0 0 1-8 0c0-2.5 1-5 4-7Z"/><path d="M12 14v7"/>',
+  'Piled high': '<path d="M4 16h16M5 12h14M7 8h10"/><path d="M9 16v3M15 16v3"/>',
+  'Locally owned': '<path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
+  'Easy value': '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M9.5 9.2c0-1.2 1.1-1.9 2.5-1.9s2.4.7 2.4 1.8c0 2.6-4.9 1.5-4.9 4.1 0 1.1 1.1 1.9 2.5 1.9s2.5-.7 2.5-1.9"/>',
+};
+const fallback = '<circle cx="12" cy="12" r="8"/>';
+const iconSvg = (label: string) =>
+  `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[label] ?? fallback}</svg>`;
+---
+
+<section id="about" class="about" aria-labelledby="about-title">
+  <div class="wrap about-grid">
+    <div class="about-copy">
+      <p class="eyebrow">{a.eyebrow}</p>
+      <h2 id="about-title" class="section-title">
+        {a.title} <span class="accent">{a.titleAccent}</span>
+      </h2>
+      {a.paragraphs.map((p) => <p class="about-p">{p}</p>)}
+
+      <div class="about-cta">
+        <a class="btn btn-primary" href="#menu">See the menu</a>
+        <a class="btn btn-outline" href={`tel:${site.phoneTel}`}>
+          <span aria-hidden="true">📞</span> Call {site.phone}
+        </a>
+      </div>
+    </div>
+
+    <ul class="about-values">
+      {a.values.map((v) => (
+        <li class="value-card">
+          <span class="value-ic" aria-hidden="true" set:html={iconSvg(v.label)} />
+          <span class="value-text">
+            <span class="value-label">{v.label}</span>
+            <span class="value-detail">{v.detail}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .about { background: var(--color-cream-2); border-block: 1px solid var(--color-line); }
+  .about-grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .about-grid { grid-template-columns: 1.15fr 1fr; gap: 3.5rem; }
+  }
+  .accent { color: var(--color-red-deep); display: block; }
+  .about-p {
+    color: var(--color-ink-soft);
+    margin-bottom: 1.1rem;
+    max-width: 60ch;
+  }
+  .about-cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.6rem; }
+
+  .about-values {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 520px) { .about-values { grid-template-columns: 1fr 1fr; } }
+
+  .value-card {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    padding: 1.1rem 1.15rem;
+  }
+  .value-ic {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--color-cream);
+    border: 1px solid var(--color-line);
+    color: var(--color-red);
+  }
+  .value-text { display: flex; flex-direction: column; }
+  .value-label {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--color-ink);
+  }
+  .value-detail { color: var(--color-ink-soft); font-size: 0.9rem; margin-top: 0.2rem; }
+</style>
